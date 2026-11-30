@@ -72,13 +72,16 @@ export default function RootLayout({
 }) {
   const orgJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'MedicalBusiness',
+    // Virtual program, no patient-facing address: MedicalOrganization, not a
+    // LocalBusiness subtype (Semrush flagged missing address on every page).
+    '@type': 'MedicalOrganization',
     // Referenced by the editorial policy's WebPage node and article schema.
     '@id': `${site.url}/#organization`,
     name: site.name,
     legalName: site.legalName,
     description: site.description,
     url: site.url,
+    logo: `${site.url}/logos/logo-horizontal.png`,
     telephone: site.phone,
     email: site.email,
     areaServed: { '@type': 'State', name: 'Texas' },
@@ -90,10 +93,6 @@ export default function RootLayout({
     },
     // FR-1 (2026-11-20): mental health only — never 'Addiction Medicine'.
     medicalSpecialty: ['Psychiatric'],
-    availableService: [
-      { '@type': 'MedicalTherapy', name: 'Virtual Outpatient Program (OP)' },
-      { '@type': 'MedicalTherapy', name: 'Online Mental Health Treatment' },
-    ],
     // Editorial policy package: merged into this node, never a second one.
     // Only once the policy is signed off and public (lib/editorial.ts).
     ...(editorialPolicyReady
