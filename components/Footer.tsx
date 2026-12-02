@@ -69,6 +69,23 @@ export default function Footer() {
               {parentOrg.name}
             </a>
           </p>
+          {/* LegitScript certification seal — markup as issued by LegitScript.
+              Must stay a plain <img> hotlinked from static.legitscript.com. */}
+          <a
+            href="https://www.legitscript.com/websites/?checker_keywords=greatertexasbehavioral.com"
+            target="_blank"
+            rel="noopener"
+            title="Verify LegitScript Approval for www.greatertexasbehavioral.com"
+            className="mt-5 inline-block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tan-300"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://static.legitscript.com/seals/52045273.png"
+              alt="Verify Approval for www.greatertexasbehavioral.com"
+              width={73}
+              height={79}
+            />
+          </a>
         </div>
 
         <div>
