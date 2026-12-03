@@ -36,6 +36,23 @@ export function assertCanonicalOrigin(): string {
   return site.url;
 }
 
+/** Longest blog-post <title> we aim for (ClickUp 1dfjb8tm5yn). */
+export const BLOG_TITLE_MAX = 60;
+
+/**
+ * Finished <title> for a blog post: the SEO title when set (Clarion meta_title
+ * or a local seoTitle), else the H1. Any brand already on it is stripped, then
+ * " | Greater Texas Behavioral" is added only if the result stays within 60
+ * chars. Never truncated, never "…". Pass to pageMetadata with absoluteTitle.
+ */
+export function blogPostTitle(h1: string, seoTitle?: string | null): string {
+  const base = (seoTitle?.trim() || h1)
+    .replace(/\s*[|–—-]\s*Greater Texas Behavioral( Health)?\s*$/i, '')
+    .trim();
+  const withBrand = `${base} | ${site.name}`;
+  return withBrand.length <= BLOG_TITLE_MAX ? withBrand : base;
+}
+
 export function pageMetadata({
   title,
   description,

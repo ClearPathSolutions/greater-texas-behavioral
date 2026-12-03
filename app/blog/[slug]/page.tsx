@@ -9,7 +9,7 @@ import {
   coverAlt,
 } from '@/lib/clarion-blog';
 import { IconArrowLeft } from '@/components/ui/Icon';
-import { pageMetadata } from '@/lib/seo';
+import { pageMetadata, blogPostTitle } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { sanitizeHtml } from '@/lib/sanitize-html';
 import BlogCover from '@/components/BlogCover';
@@ -40,8 +40,11 @@ export async function generateMetadata({
       noIndex: true,
     });
   }
+  // SEO title (Clarion meta_title / local seoTitle) when set, else the H1;
+  // brand only within 60 chars (ClickUp 1dfjb8tm5yn). The <h1> is unchanged.
   return pageMetadata({
-    title: post.title,
+    title: blogPostTitle(post.title, post.seoTitle || post.seo_meta?.title),
+    absoluteTitle: true,
     description: post.excerpt || site.description,
     path: `blog/${post.slug}`,
     type: 'article',
