@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LogoLight } from './Logo';
-import CorrespondenceDisclaimer from './CorrespondenceDisclaimer';
+import { DISCLAIMER_HEADING, DISCLAIMER_HREF } from './CorrespondenceDisclaimer';
 import { footerLinks, legalLinks, termsOfServiceLink, site, parentOrg } from '@/lib/site';
 import { IconPhone, IconMail, IconMapPin, IconArrowRight } from './ui/Icon';
 import { editorialPolicyServed, EDITORIAL_POLICY_PATH } from '@/lib/editorial';
@@ -140,15 +140,15 @@ export default function Footer() {
                 </span>
               </a>
             </li>
+            <li className="text-xs leading-relaxed">
+              <Link
+                href={DISCLAIMER_HREF}
+                className="text-cream-100/70 underline underline-offset-2 transition-colors hover:text-cream-50"
+              >
+                {DISCLAIMER_HEADING}
+              </Link>
+            </li>
           </ul>
-        </div>
-      </div>
-
-      {/* Electronic communications disclaimer — directly under the Contact Us
-          column (phone / email). */}
-      <div className="border-t border-white/10">
-        <div className="container-x py-8">
-          <CorrespondenceDisclaimer variant="compact" headingLevel={3} />
         </div>
       </div>
 

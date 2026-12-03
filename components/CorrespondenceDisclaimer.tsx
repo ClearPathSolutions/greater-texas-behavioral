@@ -1,7 +1,8 @@
 /**
  * Electronic communications & formal correspondence disclaimer.
- * Approved legal text: keep it verbatim and in this one place. It renders in the
- * footer (compact small print) and on /contact (full notice).
+ * Approved legal text: keep it verbatim and in this one place. It renders as a
+ * section of /terms-of-service ("legal") and on /contact (full notice); the
+ * footer links to the Terms of Service section.
  */
 export const DISCLAIMER_HEADING =
   'Electronic Communications & Formal Correspondence Disclaimer';
@@ -13,9 +14,14 @@ export const DISCLAIMER_PARAGRAPHS = [
   'Nothing in this disclaimer is intended to limit or waive any patient rights, employment rights, established grievance procedures, or obligations of the organization under applicable state or federal laws and regulations.',
 ] as const;
 
+/** Anchor of the section on /terms-of-service (the footer links here). */
+export const DISCLAIMER_ANCHOR_ID = 'electronic-communications-disclaimer';
+export const DISCLAIMER_HREF = `/terms-of-service/#${DISCLAIMER_ANCHOR_ID}`;
+
 type Props = {
-  /** "compact" = footer small print; "full" = readable notice on the contact page. */
-  variant?: 'compact' | 'full';
+  /** "full" = readable notice on the contact page; "legal" = a plain section of
+      the Terms of Service that inherits the page's .prose-tx styling. */
+  variant?: 'full' | 'legal';
   /** Heading level that fits the surrounding outline. */
   headingLevel?: 2 | 3 | 4;
   className?: string;
@@ -29,21 +35,21 @@ export default function CorrespondenceDisclaimer({
   const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
   const headingId = `correspondence-disclaimer-${variant}`;
 
-  if (variant === 'compact') {
+  if (variant === 'legal') {
+    // Rendered as siblings (no wrapper) so it reads like the other ToS sections;
+    // scroll-mt keeps the heading clear of the sticky header.
     return (
-      <aside aria-labelledby={headingId} className={`max-w-5xl ${className}`}>
+      <>
         <Heading
-          id={headingId}
-          className="font-display text-sm font-bold uppercase tracking-wider text-cream-50"
+          id={DISCLAIMER_ANCHOR_ID}
+          className={`scroll-mt-[calc(var(--header-h)+1rem)] ${className}`.trim()}
         >
           {DISCLAIMER_HEADING}
         </Heading>
-        <div className="mt-3 space-y-2 text-xs leading-relaxed text-cream-100/70">
-          {DISCLAIMER_PARAGRAPHS.map((p) => (
-            <p key={p.slice(0, 32)}>{p}</p>
-          ))}
-        </div>
-      </aside>
+        {DISCLAIMER_PARAGRAPHS.map((p) => (
+          <p key={p.slice(0, 32)}>{p}</p>
+        ))}
+      </>
     );
   }
 
