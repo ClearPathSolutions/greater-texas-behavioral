@@ -91,6 +91,51 @@ function isSafeUrl(value: string): boolean {
   return colon === -1 || (delim !== -1 && delim < colon);
 }
 
+/**
+ * Hosts that count as this site: the live domain (site.url in lib/site.ts)
+ * with and without www, plus NEXT_PUBLIC_SITE_URL's host so a preview or local
+ * build treats its own absolute links the same way. Not imported from
+ * lib/site.ts so tests/sanitize-html.test.mjs can still compile this file alone.
+ */
+const OWN_HOSTS = new Set(
+  ['https://www.greatertexasbehavioral.com', process.env.NEXT_PUBLIC_SITE_URL]
+    .filter((u): u is string => !!u)
+    .map((u) => {
+      try {
+        return new URL(u).hostname.toLowerCase().replace(/^www\./, '');
+      } catch {
+        return '';
+      }
+    })
+    .filter(Boolean),
+);
+
+/** An absolute (or protocol-relative) http(s) link to a host other than this site. */
+function isExternal(href: string): boolean {
+  const m = /^(?:https?:)?\/\/([^/?#:]+)/i.exec(href.trim());
+  return !!m && !OWN_HOSTS.has(m[1].toLowerCase().replace(/^www\./, ''));
+}
+
+/**
+ * Clarion's blog writer puts rel="noopener noreferrer nofollow" on every link
+ * in body_html (ClickUp 1dfjb8tm61m), which tells Google not to follow links
+ * to this site's own service pages and posts. Internal links (# anchors,
+ * relative paths, mailto/tel, this domain with or without www) get no rel and
+ * no new tab; external citations open in a new tab and stay followed. A
+ * sponsored/ugc token is kept if Clarion ever sends one.
+ */
+function linkRel(kept: Map<string, string>): void {
+  const paid = (kept.get('rel') ?? '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t === 'sponsored' || t === 'ugc');
+  kept.delete('rel');
+  kept.delete('target');
+  if (!isExternal(kept.get('href') ?? '')) return;
+  kept.set('rel', ['noopener', 'noreferrer', ...paid].join(' '));
+  kept.set('target', '_blank');
+}
+
 /** Matches one attribute, tolerating double-quoted, single-quoted and bare values. */
 const ATTR_RE = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
@@ -119,10 +164,12 @@ function sanitizeAttrs(tag: string, raw: string): string {
     kept.set(name, value);
   }
 
-  // target="_blank" without noopener lets the opened page reach back through
-  // window.opener. Forced here, after the loop, so it does not depend on whether
-  // the CMS emitted `rel` before or after `target`.
-  if (kept.get('target') === '_blank') {
+  if (tag === 'a') {
+    linkRel(kept);
+  } else if (kept.get('target') === '_blank') {
+    // target="_blank" without noopener lets the opened page reach back through
+    // window.opener. Forced after the loop, so it does not depend on whether
+    // the CMS emitted `rel` before or after `target`.
     kept.set('rel', 'noopener noreferrer');
   }
 
