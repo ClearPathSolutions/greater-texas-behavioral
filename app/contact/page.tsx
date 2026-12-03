@@ -116,8 +116,6 @@ export default function ContactPage() {
               </Reveal>
             ))}
           </div>
-          {/* h2: sibling of the contact-method headings above. */}
-          <CorrespondenceDisclaimer variant="full" headingLevel={2} className="mt-8" />
         </div>
       </section>
 
@@ -189,6 +187,11 @@ export default function ContactPage() {
           <Reveal delay={120}>
             <ContactForm />
           </Reveal>
+        </div>
+        {/* Below the form so the form always comes first. h2: sibling of the
+            "Tell us what you need" heading above. */}
+        <div className="container-x mt-12 lg:mt-16">
+          <CorrespondenceDisclaimer variant="full" headingLevel={2} />
         </div>
       </section>
 
