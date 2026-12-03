@@ -1,6 +1,8 @@
 /**
  * Electronic communications & formal correspondence disclaimer.
- * Approved legal text: keep it verbatim and in this one place. It renders as a
+ * Approved legal text: keep it verbatim and in this one place. This site omits
+ * the paragraph about mailing the facility's physical address (user request,
+ * 2026-12-03): GTB is telehealth only and publishes no street address. It renders as a
  * section of /terms-of-service ("legal") and on /contact (full notice); the
  * footer links to the Terms of Service section.
  */
@@ -9,7 +11,6 @@ export const DISCLAIMER_HEADING =
 
 export const DISCLAIMER_PARAGRAPHS = [
   'General email addresses, website contact forms, and electronic inquiry submissions are provided as a convenience for general informational purposes. Submission of an inquiry, question, complaint, or other correspondence through these channels does not guarantee acknowledgment, a response, or resolution, nor does it independently establish an obligation for the organization to respond.',
-  'Individuals wishing to submit a formal complaint, grievance, request, or other official correspondence are encouraged to submit written documentation via U.S. mail, preferably certified mail, to the physical address of the respective facility or its designated corporate office, addressed to Administration with attention to Michael Zornberg.',
   'Electronic communication channels are not intended for emergencies, urgent clinical concerns, or the transmission of confidential or sensitive patient information.',
   'Nothing in this disclaimer is intended to limit or waive any patient rights, employment rights, established grievance procedures, or obligations of the organization under applicable state or federal laws and regulations.',
 ] as const;
