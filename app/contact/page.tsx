@@ -19,6 +19,7 @@ import type { Metadata } from 'next';
 import PageHero from '@/components/PageHero';
 import CTABand from '@/components/CTABand';
 import ContactForm from '@/components/ContactForm';
+import CorrespondenceDisclaimer from '@/components/CorrespondenceDisclaimer';
 import Reveal from '@/components/ui/Reveal';
 import { site } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
@@ -115,6 +116,8 @@ export default function ContactPage() {
               </Reveal>
             ))}
           </div>
+          {/* h2: sibling of the contact-method headings above. */}
+          <CorrespondenceDisclaimer variant="full" headingLevel={2} className="mt-8" />
         </div>
       </section>
 
