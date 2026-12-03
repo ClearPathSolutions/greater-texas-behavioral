@@ -68,6 +68,10 @@ export type ClarionListPost = {
 
 export type ClarionPost = ClarionListPost & {
   body_html?: string;
+  /** Clarion's SEO fields; `title` is the blog writer's meta_title (separate from the H1). */
+  seo_meta?: { title?: string | null; description?: string | null } | null;
+  /** Local original posts only: SEO <title> separate from the H1. Max 60 chars. */
+  seoTitle?: string;
   /** Reviewer fields from the post endpoint. Each populated one is kept; each
    *  empty one is filled from the site default in lib/byline.ts. */
   medically_reviewed_by?: string | null;
