@@ -106,18 +106,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
       <body className="min-h-screen flex flex-col overflow-x-hidden">
-        {/* Google Tag Manager <noscript> fallback. GTM's own snippet puts this
-            first in <body>; it needs `frame-src googletagmanager.com` in the CSP,
-            which was previously 'none'. */}
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${analytics.gtmId}`}
-            height="0"
-            width="0"
-            style={{ display: 'none', visibility: 'hidden' }}
-            title="Google Tag Manager"
-          />
-        </noscript>
         {/* Enables scroll-reveal animations only when JS is available, so
             content is always visible if JS is disabled or fails to run.
             Runs during parse (before content paints) to avoid any flash. */}
@@ -232,23 +220,9 @@ export default function RootLayout({
         />
 
         {/* ---------------------------------------------------------------
-            Marketing / call tracking. Added 2026-08-11 at the owner's request.
-            See the compliance note on `analytics` in lib/site.ts and ISSUES.md
-            CR-22 — both of these set cookies, which contradicts three live
-            statements in /privacy-policy that must be updated.
+            Call tracking. Added 2026-08-11 at the owner's request. Google Tag
+            Manager was also added then and removed 2026-12-18 (ISSUES.md CR-22).
             --------------------------------------------------------------- */}
-
-        {/* Google Tag Manager. Hand-rolled rather than pulling in
-            @next/third-parties, to keep the runtime dependency count at 3.
-            `afterInteractive` matches GTM's own guidance: it loads after
-            hydration so it never competes with first paint. */}
-        <Script id="gtm-init" strategy="afterInteractive">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${analytics.gtmId}');`}
-        </Script>
 
         {/* NOTE: CallTrackingMetrics is NOT loaded here. It was, as an
             `afterInteractive` <Script>, and it has moved to the top of <body> as

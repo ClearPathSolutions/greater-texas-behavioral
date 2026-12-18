@@ -107,6 +107,10 @@ export const clarion = {
  * pixels, that statement must change and a TDPSA opt-out mechanism must be added."
  * That has now happened. See ISSUES.md CR-22.
  *
+ * Google Tag Manager (GTM-MTGTSPCG) was removed 2026-12-18 at the owner's
+ * request, which also removed Microsoft Clarity and its Bing advertising sync
+ * (both were loaded by the GTM container, not by this repo).
+ *
  * Separately: this is a behavioural-health site. Page paths such as
  * `/what-we-treat#trauma` combined with an IP address are the pattern HHS
  * OCR's guidance on online tracking technologies treats as a disclosure of health
@@ -115,8 +119,6 @@ export const clarion = {
  * first-party call attribution.
  */
 export const analytics = {
-  /** Google Tag Manager container. Loads whatever tags are configured in the GTM UI. */
-  gtmId: 'GTM-MTGTSPCG',
   /**
    * CallTrackingMetrics. Account-scoped host, so it is safe to allowlist in CSP.
    *
@@ -134,8 +136,8 @@ export const analytics = {
    * not act on it.
    *
    * ⚠️ EXACTLY ONE COPY must exist. A second t.js double-counts sessions and
-   * makes the swap unpredictable; the usual cause is a CTM tag added inside the
-   * GTM container on top of the one in the template. Count with the selector
+   * makes the swap unpredictable; the usual cause is a second CTM tag added via
+   * a tag manager on top of the one in the template. Count with the selector
    * `script[src*="tctm.co/t.js"]` — NOT `script[src*="tctm.co"]`, which returns 2
    * on a CORRECT install because t.js injects its own p.js from the same host.
    * `tests/csp-check.mjs` asserts this, along with the tracked-number count that

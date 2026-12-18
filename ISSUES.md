@@ -1201,6 +1201,15 @@ Two things fall out of the comparison:
 
 ## CR-22 — GTM + CallTrackingMetrics added; the site went from 0 cookies to 12 — `P0` — Compliance
 
+> **Update 2026-12-18 — GTM removed at the owner's request.** The GTM container (`GTM-MTGTSPCG`)
+> is gone from `app/layout.tsx` (script and `<noscript>` iframe) and `lib/site.ts`. CSP no longer
+> allows `googletagmanager.com`, `*.google-analytics.com`, `*.analytics.google.com` or
+> `clarity.ms`; `frame-src` is back to `'none'`. Because Clarity and the Bing `MUID` sync were
+> loaded by the container, they are gone too. `tests/csp-check.mjs` now fails if `window.dataLayer`
+> exists or any GA/Clarity/Microsoft cookie is set. CallTrackingMetrics is unchanged and still
+> sets `__ctmid` / `ct264810`. The privacy-policy disclosures were not changed; have counsel
+> decide whether to narrow the analytics/session-recording language now that it no longer applies.
+
 **Requested and implemented 2026-08-11.** `GTM-MTGTSPCG` and
 `//264810.tctm.co/t.js` are live in `app/layout.tsx`, configured from a new
 `analytics` block in `lib/site.ts`, with CSP widened to match. Both work — verified in a real

@@ -16,7 +16,7 @@
  * Clarion still returns 200; only the link to the ad click is missing. So the
  * install is checked positively on the FIRST route: account id, a CTM-shaped
  * session id, the `__ctmid` cookie agreeing with it, and above all EXACTLY ONE
- * t.js tag. That last one matters because the GTM container is a loader — a CTM
+ * t.js tag. That last one matters because a tag manager is a loader — a CTM
  * tag added there on top of the one in the template gives two copies, which
  * double-counts sessions and makes the number swap unpredictable, and nothing
  * else in this repo would notice.
@@ -64,24 +64,11 @@ const EXPECTED_COOKIES = [
   // CallTrackingMetrics — call attribution + dynamic number insertion.
   { prefix: '__ctmid', why: 'CTM visitor id' },
   { prefix: 'ct264810', why: 'CTM account-scoped session' },
-  // The GTM container sets none itself; these come from the tags inside it.
-  { prefix: '_ga', why: 'Google Analytics' },
-  { prefix: '_gid', why: 'Google Analytics' },
-  { prefix: '_gcl', why: 'Google Ads click id' },
-  // Microsoft Clarity — session recording.
-  { prefix: '_clck', why: 'Clarity user id' },
-  { prefix: '_clsk', why: 'Clarity session' },
-  { prefix: 'CLID', why: 'Clarity id' },
-  { prefix: 'SM', why: 'Clarity/Microsoft sync' },
-  // ⚠️ MICROSOFT ADVERTISING — not analytics. MUID is a cross-site advertising
-  // identifier and Clarity syncs it to c.bing.com. Listed so the suite reflects
-  // the CURRENT disclosed state — this is not an endorsement. If CR-22 is
-  // decided against advertising sync, these four should stop appearing and this
-  // block should be deleted so their return is caught as a regression.
-  { prefix: 'MUID', why: 'Microsoft cross-site advertising id — see CR-22' },
-  { prefix: 'MR', why: 'Microsoft advertising — see CR-22' },
-  { prefix: 'SRM_B', why: 'Microsoft advertising — see CR-22' },
-  { prefix: 'ANONCHK', why: 'Microsoft advertising — see CR-22' },
+  // Google Analytics, Clarity and Microsoft advertising cookies (_ga, _gid,
+  // _gcl, _clck, _clsk, CLID, SM, MUID, MR, SRM_B, ANONCHK) used to be listed
+  // here because the GTM container set them. GTM was removed 2026-12-18
+  // (ISSUES.md CR-22), so they are deliberately NOT allowed: if any comes back,
+  // this suite fails.
 ];
 
 /** Vendor install beacon — origin-dependent, never caused by our code (CR-23). */
@@ -149,6 +136,8 @@ for (const [i, p] of allRoutes.entries()) {
       .map((a) => a.getAttribute('href')))],
     ctmid: (document.cookie.match(/__ctmid=([^;]*)/) || [])[1] ?? null,
     cookies: document.cookie,
+    // GTM was removed 2026-12-18. Must be false: a dataLayer means a tag
+    // manager was re-added somewhere.
     dataLayer: Array.isArray(window.dataLayer),
   }));
   const rogue = unexpectedCookies(a.cookies);
@@ -177,14 +166,14 @@ for (const [i, p] of allRoutes.entries()) {
   const ok =
     realErrs.length === 0 && realFailed.length === 0 && a.h1 === 1 &&
     a.noAlt === 0 && !a.overflow && rogue.length === 0 && a.clarion &&
-    a.dataLayer && ctmOk;
+    !a.dataLayer && ctmOk;
   if (!ok) bad++;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${p}`);
   console.log(`        h1=${a.h1} imgs-no-alt=${a.noAlt} h-overflow=${a.overflow} ClarionForms=${a.clarion} dataLayer=${a.dataLayer} cookies="${a.cookies}"`);
   if (checkCtm) {
     console.log(`        CTM: aid=${a.ctmAid} t.js-tags=${a.tjsTags} async=${a.asyncAttr} sid=${a.ctmSid} __ctmid=${a.ctmid} match=${a.ctmSid === a.ctmid}`);
     console.log(`        CTM: tracked-numbers=${a.trackedNumbers} tel-links=${JSON.stringify(a.telLinks)}`);
-    if (a.tjsTags > 1) console.log('        !! TWO COPIES OF t.js — check for a CTM tag inside the GTM container (count with tctm.co/t.js, not tctm.co)');
+    if (a.tjsTags > 1) console.log('        !! TWO COPIES OF t.js — check for a second CTM tag added outside app/layout.tsx (count with tctm.co/t.js, not tctm.co)');
     else if (a.asyncAttr !== true) console.log('        !! t.js IS NOT async — the number scan runs before the numbers exist. Do not revert this.');
     else if (a.trackedNumbers === 0) console.log('        ⚠️  SCAN FOUND NO NUMBERS — sid and cookie are set but NO SWAP HAPPENS. Not a code fault; see ISSUES.md CR-24.');
     else if (!ctmOk) console.log('        !! CTM NOT CORRECTLY INSTALLED — leads will attach to no visit');
