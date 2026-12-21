@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "test": "node tests/run-all.mjs",
-    "test:unit": "node tests/sanitize-html.test.mjs",
+    "test:unit": "node tests/sanitize-html.test.mjs && node tests/clarion-body-fixes.test.mjs",
     "test:leads": "node tests/lead-verify.mjs",
     "test:attribution": "node tests/attribution-verify.mjs"
   },

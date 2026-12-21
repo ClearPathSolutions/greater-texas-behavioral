@@ -12,6 +12,7 @@ import { IconArrowLeft } from '@/components/ui/Icon';
 import { pageMetadata, blogPostTitle } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { sanitizeHtml } from '@/lib/sanitize-html';
+import { fixClarionBody } from '@/lib/clarion-body-fixes';
 import BlogCover from '@/components/BlogCover';
 import ArticleByline from '@/components/ArticleByline';
 import { getByline, type Byline, type BylinePerson } from '@/lib/byline';
@@ -108,8 +109,11 @@ export default async function BlogPostPage({
                  so an `<img onerror=…>` in a post body would execute on the same
                  origin as the intake form. `sanitizeHtml` is allowlist-based and
                  runs server-side, so it costs nothing in the client bundle.
-                 See lib/sanitize-html.ts for what it does and does not promise. */
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.body_html) }}
+                 See lib/sanitize-html.ts for what it does and does not promise.
+                 Then fixClarionBody (ClickUp 1dfjb8ttb0c): trailing slashes on
+                 internal links, alt text for 4 images, citation text on
+                 References links, and ids for the [n] footnotes. */
+              dangerouslySetInnerHTML={{ __html: fixClarionBody(sanitizeHtml(post.body_html)) }}
             />
 
             <div className="mt-12 border-t border-cream-300 pt-8">

@@ -12,6 +12,8 @@ import { BASE } from './lib/base.mjs';
 
 const SCRIPTS = [
   'sanitize-html.test.mjs',
+  // The body fixes run on the sanitizer's output (ClickUp 1dfjb8ttb0c); no server needed.
+  'clarion-body-fixes.test.mjs',
   // Reads the upstream staff feed, not this site — no server needed, so it runs
   // early alongside the other serverless check.
   'staff-bio-drift.mjs',
